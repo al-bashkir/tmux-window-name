@@ -278,12 +278,13 @@ def parse_shell_command(shell_cmd: List[bytes]) -> Optional[str]:
 
 
 def strip_program_name(program: List[bytes]) -> str:
-    # login shells show as `-zsh`
-    return re.sub(USR_BIN_REMOVER[0], USR_BIN_REMOVER[1], program[0].decode().lstrip('-'))
+    # login shells show as `-zsh`; wrappers exec binaries by absolute path
+    return Path(program[0].decode().lstrip('-')).name
 
 
 def program_text(program: List[bytes], options: Options) -> str:
-    return b' '.join(program if options.show_program_args else program[:1]).decode()
+    args = [x.decode() for x in program[1:]] if options.show_program_args else []
+    return ' '.join([strip_program_name(program), *args])
 
 
 def get_current_program(running_programs: List[bytes], pane: TmuxPane, options: Options) -> Optional[str]:

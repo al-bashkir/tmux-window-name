@@ -54,3 +54,18 @@ def test_ignored_child_skipped():
 def test_child_shell_script():
     ps = [b'100 1 zsh', b'200 100 /bin/bash /home/me/bin/deploy.sh prod']
     assert get_current_program(ps, PANE, Options()) == 'deploy.sh prod'
+
+
+def test_pane_process_absolute_path_shows_basename():
+    # a wrapper like `agy` execs the real binary by its absolute path
+    ps = [b'100 1 /opt/cask/antigravity-cli/1.5.32,647/antigravity --foo']
+    assert get_current_program(ps, PANE, Options()) == 'antigravity --foo'
+
+
+def test_child_absolute_path_shows_basename():
+    ps = [b'100 1 zsh', b'200 100 /home/me/.local/bin/htop -d 5']
+    assert get_current_program(ps, PANE, Options()) == 'htop -d 5'
+
+
+def test_shell_outside_bin_is_still_a_shell():
+    assert get_current_program([b'100 1 /home/linuxbrew/.linuxbrew/bin/zsh'], PANE, Options()) is None
